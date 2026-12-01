@@ -1,0 +1,51 @@
+{% load humanize %}
+{% load static %}
+{% load assistant_extras %}
+
+<div class="border border-gray-900 mt-3">
+  <div class="px-5 py-4 border-b border-gray-900">
+    <h3 class="font-display text-2xl">{{ build.build_name }}</h3>
+  </div>
+
+  <div>
+    {% for item in build.components %}
+      <div class="flex items-center gap-4 px-5 py-3 border-b border-gray-100 last:border-b-0">
+        <span class="text-[11px] tracked uppercase text-gray-400 w-28 shrink-0">{{ item.category|category_label }}</span>
+        <span class="text-sm flex-1 min-w-0 truncate">{{ item.name }}</span>
+        <span class="text-sm font-semibold shrink-0">{{ item.price|floatformat:"-2"|intcomma }} ₽</span>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="flex items-center justify-between px-5 py-4 border-b border-gray-900 bg-gray-50">
+    <span class="text-xs tracked uppercase text-gray-500">Итого</span>
+    <span class="font-display text-2xl">{{ build.total_price|floatformat:"-2"|intcomma }} ₽</span>
+  </div>
+
+  {% if build.balance_percent %}
+    <p class="px-5 pt-3 text-xs text-gray-500">Баланс — расчётная оценка по каталогу, не результат тестов FPS. Перед покупкой проверь BIOS, габариты деталей и разъёмы питания.</p>
+  {% endif %}
+
+  <div class="flex flex-col sm:flex-row gap-2 p-4" x-data="{ saved: false }">
+    <form method="post" action="{% url 'builds:apply_ai' %}" class="flex-1">
+      {% csrf_token %}
+      {% for item in build.components %}<input type="hidden" name="component_id" value="{{ item.id }}">{% endfor %}
+      <button type="submit" class="btn-akula w-full">В конфигуратор <span class="arrow">→</span></button>
+    </form>
+    <form
+      class="flex-1"
+      hx-post="{% url 'builds:save_ai' %}"
+      hx-swap="innerHTML"
+      hx-target="find .save-toast"
+      @htmx:after-request="saved = true">
+      {% csrf_token %}
+      <input type="hidden" name="name" value="{{ build.build_name }}">
+      {% for item in build.components %}<input type="hidden" name="component_id" value="{{ item.id }}">{% endfor %}
+      <button type="submit" class="btn-akula-outline w-full" :disabled="saved">
+        <span x-show="!saved">Сохранить в профиль</span>
+        <span x-show="saved" x-cloak>Сохранено ✓</span>
+      </button>
+      <div class="save-toast"></div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация — AKULA{% endblock %}
+
+{% block content %}
+<div class="min-h-[70vh] flex items-center justify-center px-5 py-14">
+  <div class="w-full max-w-sm">
+    <h1 class="font-display text-5xl mb-2 text-center">Регистрация</h1>
+    <p class="text-sm text-gray-500 text-center mb-8">
+      Создайте аккаунт, чтобы сохранять сборки и получить доступ к AI Ассистенту.
+    </p>
+
+    {% if errors %}
+      <div class="mb-5 text-sm text-red-600 border border-red-200 bg-red-50 px-4 py-3 space-y-1">
+        {% for e in errors %}<p>{{ e }}</p>{% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.GET.next }}">
+
+      <div>
+        <label class="block text-xs tracked uppercase text-gray-500 mb-1.5">Имя пользователя</label>
+        <input
+          type="text" name="username" value="{{ username }}" required autofocus
+          class="w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:border-black transition-colors">
+      </div>
+
+      <div>
+        <label class="block text-xs tracked uppercase text-gray-500 mb-1.5">Email (необязательно)</label>
+        <input
+          type="email" name="email" value="{{ email }}"
+          class="w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:border-black transition-colors">
+      </div>
+
+      <div>
+        <label class="block text-xs tracked uppercase text-gray-500 mb-1.5">Пароль</label>
+        <input
+          type="password" name="password" required
+          class="w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:border-black transition-colors">
+      </div>
+
+      <div>
+        <label class="block text-xs tracked uppercase text-gray-500 mb-1.5">Повторите пароль</label>
+        <input
+          type="password" name="password2" required
+          class="w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:border-black transition-colors">
+      </div>
+
+      <button type="submit" class="btn-akula w-full mt-2">
+        Создать аккаунт <span class="arrow">→</span>
+      </button>
+    </form>
+
+    <p class="text-sm text-gray-500 text-center mt-6">
+      Уже есть аккаунт?
+      <a href="{% url 'accounts:login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}" class="text-black font-medium underline underline-offset-2">Войти</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

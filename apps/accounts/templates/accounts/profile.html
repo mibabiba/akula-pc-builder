@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% load assistant_extras %}
+
+{% block title %}Профиль — AKULA{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-5 md:px-8 py-12" x-data="{ editOpen: false, openBuild: null }">
+
+
+  <!-- Шапка профиля -->
+  <div class="flex flex-wrap items-center gap-5 mb-12 pb-8 border-b border-gray-200">
+    <div class="w-16 h-16 rounded-full bg-black text-white flex items-center justify-center font-display text-2xl shrink-0">
+      {{ request.user.username|slice:":1"|upper }}
+    </div>
+    <div class="min-w-0">
+      <h1 class="font-display text-3xl leading-none">{{ request.user.username }}</h1>
+      {% if request.user.email %}<p class="text-sm text-gray-500 mt-1">{{ request.user.email }}</p>{% endif %}
+    </div>
+    <div class="ml-auto flex items-center gap-3">
+      <button @click="editOpen = true" class="btn-akula-outline">Редактировать</button>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn-akula-outline">Выйти</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Сборки -->
+  <div class="flex items-center gap-3 mb-6">
+    <h2 class="font-display text-2xl">Мои сборки</h2>
+    <span class="chip-akula">{{ builds.count }}</span>
+  </div>
+
+  {% if not builds %}
+    <div class="border border-dashed border-gray-300 py-16 text-center">
+      <p class="text-sm text-gray-500 mb-4">Сборок пока нет — соберите конфигурацию или спросите AI Ассистента.</p>
+      <a href="{% url 'core:home' %}" class="btn-akula inline-flex">К конфигуратору <span class="arrow">→</span></a>
+    </div>
+  {% else %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {% for build in builds %}
+        <div class="border border-gray-200 flex flex-col">
+          <div class="p-5 flex-1">
+            <p class="font-semibold text-sm truncate mb-1">{{ build.name }}</p>
+            <p class="text-xs text-gray-400 mb-3">{{ build.created_at|date:"d.m.Y" }}</p>
+            <p class="font-display text-2xl">{{ build.total_price|floatformat:"0"|intcomma }} ₽</p>
+          </div>
+          <div class="flex items-center justify-between px-5 py-3 border-t border-gray-200">
+            <button @click="openBuild = {{ build.id }}" class="text-xs tracked uppercase font-semibold underline underline-offset-2">
+              Подробности
+            </button>
+            <form method="post" action="{% url 'builds:delete' build.id %}" onsubmit="return confirm('Удалить эту сборку?');">
+              {% csrf_token %}
+              <button type="submit" class="text-gray-400 hover:text-red-600 transition-colors" title="Удалить">
+                <svg class="icon-sm" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Модалка подробностей -->
+        <div x-show="openBuild === {{ build.id }}" x-cloak
+             class="fixed inset-0 z-[60] flex items-center justify-center bg-[#000]/40 px-4"
+             @click.self="openBuild = null">
+          <div class="bg-white w-full max-w-lg max-h-[80vh] overflow-y-auto">
+            <div class="flex items-center justify-between px-6 py-5 border-b border-gray-200">
+              <div>
+                <h3 class="font-display text-2xl">{{ build.name }}</h3>
+                <p class="text-xs text-gray-400">Итого: {{ build.total_price|floatformat:"0"|intcomma }} ₽</p>
+              </div>
+              <button @click="openBuild = null" class="p-1"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            </div>
+            <div class="px-6 py-2">
+              {% for item in build.configuration.items.all %}
+                <div class="flex items-center justify-between gap-4 py-3.5 border-b border-gray-100 last:border-b-0">
+                  <span class="text-xs tracked uppercase text-gray-400 w-32 shrink-0">{{ item.component.category|category_label }}</span>
+                  <span class="text-sm flex-1 min-w-0 truncate">{{ item.component.name }}</span>
+                  <span class="text-sm font-semibold shrink-0">{{ item.component.price|floatformat:"0"|intcomma }} ₽</span>
+                </div>
+              {% endfor %}
+            </div>
+            <div class="px-6 py-5">
+              <a href="{% url 'core:home' %}" class="btn-akula-outline w-full">Открыть в конфигураторе</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Модалка редактирования профиля -->
+  <div x-show="editOpen" x-cloak class="fixed inset-0 z-[60] flex items-center justify-center bg-[#000]/40 px-4" @click.self="editOpen = false">
+    <div class="bg-white w-full max-w-sm">
+      <div class="flex items-center justify-between px-6 py-5 border-b border-gray-200">
+        <h3 class="font-display text-2xl">Редактировать</h3>
+        <button @click="editOpen = false" class="p-1"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <form method="post" action="{% url 'accounts:update_profile' %}" class="px-6 py-6 space-y-4">
+        {% csrf_token %}
+        <div>
+          <label class="block text-xs tracked uppercase text-gray-500 mb-1.5">Имя пользователя</label>
+          <input type="text" name="newUserName" value="{{ request.user.username }}" class="w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:border-black transition-colors">
+        </div>
+        <div>
+          <label class="block text-xs tracked uppercase text-gray-500 mb-1.5">Новый пароль</label>
+          <input type="password" name="newPassword" placeholder="Оставьте пустым, если не меняете" class="w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:border-black transition-colors">
+        </div>
+        <button type="submit" class="btn-akula w-full">Сохранить</button>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

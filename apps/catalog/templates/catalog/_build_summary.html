@@ -1,0 +1,5 @@
+{% load humanize %}
+<div id="build-progress-text" hx-swap-oob="true" class="text-xs sm:text-sm text-gray-400 tracked uppercase">
+  {{ selected_count }} из {{ total_slots }} компонентов выбрано
+</div>
+{% include "catalog/_build_summary_inner.html" %}

@@ -1,0 +1,30 @@
+{% load static %}
+
+<!-- Сообщение пользователя -->
+<div class="flex justify-end py-2">
+  <div class="max-w-[80%] whitespace-pre-wrap break-words bg-black text-white text-sm px-4 py-2.5">{{ user_message }}</div>
+</div>
+
+<!-- Ответ AI -->
+<div class="flex gap-3 py-2">
+  <div class="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center shrink-0 text-xs font-semibold">AI</div>
+  <div class="min-w-0 flex-1">
+    {% if error %}
+      <p class="text-sm text-red-600">{{ error }}</p>
+    {% else %}
+      {% if build.reasoning %}<p class="text-sm text-gray-700 leading-relaxed">{{ build.reasoning }}</p>{% endif %}
+      {% if build.components %}{% include "assistant/_build_card.html" %}{% endif %}
+    {% endif %}
+  </div>
+</div>
+
+{% if is_new_session %}
+  <div id="sessions-empty" hx-swap-oob="true"></div>
+  <div hx-swap-oob="afterbegin:#sessions-list">
+    {% include "assistant/_session_item.html" with s=session %}
+  </div>
+  <script>
+    window.dispatchEvent(new CustomEvent('session-created', { detail: { id: {{ session.id }}, title: "{{ session.title|escapejs }}" } }));
+    document.getElementById('session-id').value = {{ session.id }};
+  </script>
+{% endif %}

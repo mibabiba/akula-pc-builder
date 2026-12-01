@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="home-hero" aria-labelledby="hero-tag">
+  <div class="hero-content">
+    <div class="hero-main">
+      <div class="hero-copy">
+        <p class="hero-kicker"><span aria-hidden="true">⊕</span> AKULA / Конфигуратор ПК</p>
+        <h1 id="hero-tag" class="hero-tag">Собери<br><span>свой ПК</span></h1>
+        <p class="hero-intro">Подбери комплектующие под свои задачи и бюджет. Проверь, что они совместимы, или обсуди сборку с AI-ассистентом.</p>
+        <div class="hero-actions">
+          <a href="#configurator" class="btn-akula">Начать сборку <span class="arrow" aria-hidden="true">↓</span></a>
+          <a href="{% url 'assistant:chat' %}" class="btn-akula-outline">AI-ассистент <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      {% include "core/_hero_blueprint.html" %}
+    </div>
+    <ul class="hero-features" aria-label="Возможности">
+      <li><span class="hero-feature-index" aria-hidden="true">01</span><div><h2>Комплектующие</h2><p>Выбирай детали и сразу видишь итоговую цену.</p></div></li>
+      <li><span class="hero-feature-index" aria-hidden="true">02</span><div><h2>Совместимость</h2><p>Фильтруй каталог с учётом уже выбранных деталей.</p></div></li>
+      <li><span class="hero-feature-index" aria-hidden="true">03</span><div><h2>AI-ассистент</h2><p>Расскажи, для чего нужен ПК, и получи вариант сборки.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<section id="configurator" aria-labelledby="configurator-title" tabindex="-1" class="max-w-[1600px] mx-auto px-4 sm:px-8 py-12 lg:py-16" x-data="{ active: '{{ active_category }}' }">
+
+  <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-3 mb-7">
+    <h2 id="configurator-title" class="font-display text-4xl lg:text-5xl">Сборка ПК</h2>
+    <div id="build-progress-text" hx-swap-oob="true" class="text-xs sm:text-sm text-gray-400 tracked uppercase">
+      {{ selected_count }} из {{ total_slots }} компонентов выбрано
+    </div>
+  </div>
+
+  <div class="flex items-center gap-2 border-b border-gray-200 mb-6 text-sm sm:text-base overflow-x-auto">
+    {% for slug, label in tabs %}
+      <button
+        type="button"
+        hx-get="{% url 'catalog:feed' slug %}"
+        hx-target="#feed-container"
+        hx-sync="#feed-container:replace"
+        class="configurator-tab"
+        :aria-pressed="(active === '{{ slug }}').toString()">
+        {{ label }}
+      </button>
+    {% endfor %}
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-[240px_1fr_300px] gap-6">
+
+    <div id="feed-container" class="contents" hx-sync="#feed-container:queue last"
+         x-on:htmx:after-swap="if ($event.target === $el) active = $el.querySelector('[data-feed-category]').dataset.feedCategory">
+      {% include "catalog/_feed.html" %}
+    </div>
+
+    {% include "catalog/_build_summary_inner.html" %}
+
+  </div>
+</section>
+
+<script>
+  function refreshFeed(values) {
+    const source = document.querySelector("#feed-container [data-feed-url]");
+    htmx.ajax("GET", source.dataset.feedUrl, {
+      source: source,
+      target: "#feed-container",
+      swap: "innerHTML",
+      values: values,
+    });
+  }
+
+  // Собирает текущие значения полей фильтров/поиска/пагинации из #feed-container —
+  // нужно там, где взаимодействие идёт не через htmx-атрибуты (переход по номеру
+  // страницы, введённому вручную).
+  function serializeFeedForm() {
+    const container = document.getElementById("feed-container");
+    const data = {};
+    if (!container) return data;
+    container.querySelectorAll("input[name], select[name]").forEach((el) => {
+      if (el.type === "checkbox") {
+        if (!el.checked) return;
+        if (data[el.name] === undefined) data[el.name] = [];
+        else if (!Array.isArray(data[el.name])) data[el.name] = [data[el.name]];
+        data[el.name].push(el.value);
+      } else if (el.value !== "") {
+        data[el.name] = el.value;
+      }
+    });
+    return data;
+  }
+
+  function jumpToPage(input) {
+    let page = parseInt(input.value, 10);
+    const max = parseInt(input.max, 10);
+    if (!page || page < 1) page = 1;
+    if (max && page > max) page = max;
+    input.value = page;
+    const values = serializeFeedForm();
+    values.page = page;
+    refreshFeed(values);
+  }
+
+  // При любом изменении сборки (выбор/снятие компонента, очистка) перечитываем
+  // ленту ТЕКУЩЕЙ категории с ТЕКУЩИМ фильтром — а не всегда "Процессор".
+  document.body.addEventListener("buildChanged", function () {
+    refreshFeed(serializeFeedForm());
+  });
+</script>
+{% endblock %}

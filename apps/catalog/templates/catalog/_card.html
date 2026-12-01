@@ -1,0 +1,61 @@
+{% load humanize %}
+<div
+  class="card-row grid grid-cols-[auto_minmax(0,1fr)_auto] sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-2 sm:gap-4 px-3 sm:px-4 py-3.5 border-b border-gray-100 last:border-b-0 {% if compatible_ids is not None and component.id not in compatible_ids %}opacity-40{% endif %} {% if component.id == selected_id %}bg-gray-50{% endif %}">
+
+  <div class="w-10 h-10 sm:w-16 sm:h-16 rounded-xl bg-gray-100 shrink-0 overflow-hidden flex items-center justify-center">
+    {% if component.image %}
+      <img src="{{ component.image.url }}" alt="" class="w-full h-full object-contain" loading="lazy">
+    {% else %}
+      <svg class="icon text-gray-300" viewBox="0 0 24 24" style="width:24px;height:24px"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+    {% endif %}
+  </div>
+
+  <div class="min-w-0 flex-1">
+    <p class="font-medium text-sm truncate">{{ component.name }}</p>
+    <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+      {% if component.category == "processors" %}
+        <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{{ component.socket }}</span>
+        <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{{ component.cpu_cores }} ядер</span>
+        <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">до {{ component.cpu_boost_clock_mhz|floatformat:"0" }} МГц</span>
+      {% elif component.category == "motherboards" %}
+        <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{{ component.socket }}</span>
+        {% if component.ram_type %}<span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{{ component.ram_type }}</span>{% endif %}
+      {% elif component.category == "video_cards" %}
+        {% if component.gpu_vram_gb %}<span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{{ component.gpu_vram_gb }} ГБ</span>{% endif %}
+        {% if component.gpu_bus_width_bit %}<span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{{ component.gpu_bus_width_bit }}-бит шина</span>{% endif %}
+        {% if component.tdp_watts %}<span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{{ component.tdp_watts }} Вт</span>{% endif %}
+      {% elif component.category == "ram" %}
+        {% if component.ram_type %}<span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{{ component.ram_type }}</span>{% endif %}
+      {% else %}
+        <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{{ component.category_name }}</span>
+      {% endif %}
+      {% if compatible_ids is not None and component.id not in compatible_ids %}
+        <span class="text-xs px-2 py-0.5 rounded-full bg-red-50 text-red-500">{{ incompatible_label }}</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="text-sm font-semibold whitespace-nowrap text-right">{{ component.price|floatformat:"0"|intcomma }} ₽</div>
+
+  <div class="col-start-2 col-span-2 sm:col-start-auto sm:col-span-1 text-right">
+    {% if component.id == selected_id %}
+      <button
+        hx-post="{% url 'catalog:select' component.category component.id %}"
+        hx-target="#build-summary"
+        hx-swap="outerHTML"
+        class="text-xs px-3 py-1.5 rounded-full bg-black text-white">
+        Выбран
+      </button>
+    {% elif compatible_ids is not None and component.id not in compatible_ids %}
+      <span class="text-xs text-gray-400">{{ incompatible_label }}</span>
+    {% else %}
+      <button
+        hx-post="{% url 'catalog:select' component.category component.id %}"
+        hx-target="#build-summary"
+        hx-swap="outerHTML"
+        class="text-xs px-3 py-1.5 rounded-full border border-gray-200 hover:border-black transition-colors">
+        Выбрать
+      </button>
+    {% endif %}
+  </div>
+</div>

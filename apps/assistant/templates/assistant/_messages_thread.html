@@ -1,0 +1,19 @@
+{% for message in chat_messages %}
+  {% if message.role == "user" %}
+    <div class="flex justify-end py-2">
+      <div class="max-w-[80%] whitespace-pre-wrap break-words bg-black text-white text-sm px-4 py-2.5">{{ message.content }}</div>
+    </div>
+  {% else %}
+    <div class="flex gap-3 py-2">
+      <div class="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center shrink-0 text-xs font-semibold">AI</div>
+      <div class="min-w-0 flex-1">
+        {% if message.build_json %}
+          {% if message.build_json.reasoning %}<p class="text-sm text-gray-700 leading-relaxed">{{ message.build_json.reasoning }}</p>{% endif %}
+          {% if message.build_json.components %}{% include "assistant/_build_card.html" with build=message.build_json %}{% endif %}
+        {% else %}
+          <p class="text-sm text-red-600">{{ message.content }}</p>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+{% endfor %}

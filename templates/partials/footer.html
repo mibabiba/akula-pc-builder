@@ -1,0 +1,13 @@
+<footer class="border-t border-gray-200 bg-white mt-16">
+  <div class="max-w-7xl mx-auto px-5 md:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+    <div class="flex items-center gap-2">
+      {% include "partials/akula_logo.html" with logo_class="h-4 w-auto text-black" only %}
+      <span class="text-xs text-gray-400">— конфигуратор ПК с AI-ассистентом. Цены и наличие ориентировочные.</span>
+    </div>
+    <nav class="flex items-center gap-6">
+      <a href="{% url 'core:home' %}" class="text-xs tracked uppercase text-gray-500 hover:text-black transition-colors">Конфигуратор</a>
+      <a href="{% url 'core:faq' %}" class="text-xs tracked uppercase text-gray-500 hover:text-black transition-colors">FAQ</a>
+      <a href="{% url 'assistant:chat' %}" class="text-xs tracked uppercase text-gray-500 hover:text-black transition-colors">AI Ассистент</a>
+    </nav>
+  </div>
+</footer>

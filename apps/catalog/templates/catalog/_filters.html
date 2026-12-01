@@ -1,0 +1,136 @@
+<aside class="hidden xl:block">
+  <div class="bg-white border border-gray-200 rounded-xl p-4 sticky top-8 text-sm">
+
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-sm font-semibold">Фильтры</h2>
+      {% if has_active_filters %}
+        <button
+          type="button"
+
+          hx-get="{% url 'catalog:feed' category %}"
+          hx-target="#feed-container"
+          hx-swap="innerHTML"
+          class="text-xs text-gray-400 hover:text-black transition-colors">
+          Сбросить
+        </button>
+      {% endif %}
+    </div>
+
+    <div class="mb-4">
+      <label for="catalog-search-{{ category }}" class="block text-xs font-medium text-gray-500 mb-1.5">Поиск по категории</label>
+      <div class="relative">
+        <svg class="icon-sm absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-300" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input
+          type="search"
+          id="catalog-search-{{ category }}"
+          name="q"
+          value="{{ search_q }}"
+          placeholder="Название товара…"
+          class="w-full pl-8 pr-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-black"
+          hx-get="{% url 'catalog:feed' category %}"
+          hx-include="#feed-container"
+          hx-target="#feed-container"
+          hx-swap="innerHTML"
+          hx-trigger="input changed delay:400ms"
+          hx-vals='{"page": 1}'
+          {% if preserve_search %}hx-preserve="true"{% endif %}>
+      </div>
+    </div>
+
+    {% for block in filter_blocks %}
+      <div class="py-4 border-t border-gray-100">
+        <p class="text-xs font-medium text-gray-500 mb-2">{{ block.label }}</p>
+
+        {% if block.type == "checkbox" %}
+          {% if block.options %}
+            <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+              {% for value, count in block.options %}
+                <label class="flex items-center justify-between gap-2 cursor-pointer group">
+                  <span class="flex items-center gap-2 min-w-0">
+                    <input
+                      type="checkbox"
+                      name="{{ block.key }}"
+                      value="{{ value }}"
+                      {% if value|stringformat:"s" in block.selected %}checked{% endif %}
+                      class="w-3.5 h-3.5 rounded border-gray-300 text-black focus:ring-0 shrink-0"
+                      hx-get="{% url 'catalog:feed' category %}"
+                      hx-include="#feed-container"
+                      hx-target="#feed-container"
+                      hx-swap="innerHTML"
+                      hx-vals='{"page": 1}'>
+                    <span class="text-gray-700 group-hover:text-black truncate">{{ value }}</span>
+                  </span>
+                  <span class="text-xs text-gray-400 shrink-0">{{ count }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-xs text-gray-300">Нет вариантов</p>
+          {% endif %}
+
+        {% elif block.type == "range" %}
+          <div class="flex items-center gap-2">
+            <input
+              type="number"
+              name="{{ block.key }}_min"
+              placeholder="{{ block.min }}"
+              value="{{ block.min_selected }}"
+              class="w-full px-2 py-1.5 rounded-lg border border-gray-200 text-xs focus:outline-none focus:border-black"
+              hx-get="{% url 'catalog:feed' category %}"
+              hx-include="#feed-container"
+              hx-target="#feed-container"
+              hx-swap="innerHTML"
+              hx-trigger="change"
+              hx-vals='{"page": 1}'>
+            <span class="text-gray-300">–</span>
+            <input
+              type="number"
+              name="{{ block.key }}_max"
+              placeholder="{{ block.max }}"
+              value="{{ block.max_selected }}"
+              class="w-full px-2 py-1.5 rounded-lg border border-gray-200 text-xs focus:outline-none focus:border-black"
+              hx-get="{% url 'catalog:feed' category %}"
+              hx-include="#feed-container"
+              hx-target="#feed-container"
+              hx-swap="innerHTML"
+              hx-trigger="change"
+              hx-vals='{"page": 1}'>
+          </div>
+          {% if block.unit %}<p class="text-[11px] text-gray-400 mt-1">{{ block.unit }}</p>{% endif %}
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <div class="py-4 border-t border-gray-100">
+      <p class="text-xs font-medium text-gray-500 mb-2">Цена, ₽</p>
+      <div class="flex items-center gap-2">
+        <input
+          type="number"
+          name="price_min"
+          placeholder="от"
+          value="{{ applied_filters.price_min|default:'' }}"
+          class="w-full px-2 py-1.5 rounded-lg border border-gray-200 text-xs focus:outline-none focus:border-black"
+          hx-get="{% url 'catalog:feed' category %}"
+          hx-include="#feed-container"
+          hx-target="#feed-container"
+          hx-swap="innerHTML"
+          hx-trigger="change"
+          hx-vals='{"page": 1}'>
+        <span class="text-gray-300">–</span>
+        <input
+          type="number"
+          name="price_max"
+          placeholder="до"
+          value="{{ applied_filters.price_max|default:'' }}"
+          class="w-full px-2 py-1.5 rounded-lg border border-gray-200 text-xs focus:outline-none focus:border-black"
+          hx-get="{% url 'catalog:feed' category %}"
+          hx-include="#feed-container"
+          hx-target="#feed-container"
+          hx-swap="innerHTML"
+          hx-trigger="change"
+          hx-vals='{"page": 1}'>
+      </div>
+    </div>
+
+  </div>
+</aside>

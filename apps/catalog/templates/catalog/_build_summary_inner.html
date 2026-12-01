@@ -1,0 +1,137 @@
+{% load humanize %}
+<aside id="build-summary">
+  <div class="bg-white border border-gray-200 rounded-xl p-5 sticky top-8">
+    <h2 class="text-sm font-semibold mb-4">Ваша сборка</h2>
+
+    <div class="space-y-3 mb-5 max-h-64 overflow-y-auto pr-1">
+      {% for slot in slots %}
+        <div class="flex items-center justify-between text-sm gap-2">
+          <div class="min-w-0">
+            <span class="text-gray-500">{{ slot.label }}</span>
+            {% if slot.component %}
+              <p class="text-xs text-gray-400 truncate">{{ slot.component.name }}</p>
+            {% endif %}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="font-medium">
+              {% if slot.component %}
+                {{ slot.component.price|floatformat:"0"|intcomma }} ₽
+              {% else %}
+                <span class="text-gray-300">—</span>
+              {% endif %}
+            </span>
+            {% if slot.component %}
+              <button
+                type="button"
+                hx-post="{% url 'catalog:select' slot.slug slot.component.id %}"
+                hx-target="#build-summary"
+                hx-swap="outerHTML"
+                title="Убрать «{{ slot.label }}»"
+                aria-label="Убрать {{ slot.label }}"
+                class="w-5 h-5 flex items-center justify-center rounded-full text-gray-300 hover:text-red-500 hover:bg-red-50 transition-colors">
+                <svg class="icon-sm" viewBox="0 0 24 24" style="width:11px;height:11px"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if pairing %}
+      <div class="border-t border-gray-100 pt-4 mb-5">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs text-gray-500">Баланс CPU / GPU</span>
+          <span class="text-xs text-gray-400">{% if pairing.bottleneck == 'unknown' %}—{% else %}{{ pairing.efficiency_percent|floatformat:"0" }}%{% endif %}</span>
+        </div>
+        <div class="h-1.5 rounded-full bg-gray-100 overflow-hidden">
+          <div class="h-full rounded-full {% if pairing.bottleneck == 'balanced' %}bg-black{% else %}bg-amber-500{% endif %}" style="width:{{ pairing.efficiency_percent|floatformat:'1u' }}%"></div>
+        </div>
+        {% if pairing.bottleneck == 'unknown' %}
+          <p class="text-xs text-gray-400 mt-1.5">Недостаточно характеристик для оценки пары.</p>
+        {% elif pairing.bottleneck == 'cpu' %}
+          <p class="text-xs text-gray-400 mt-1.5">Видеокарта мощнее процессора — возможен упор в CPU.</p>
+        {% elif pairing.bottleneck == 'gpu' %}
+          <p class="text-xs text-gray-400 mt-1.5">Процессор мощнее видеокарты — есть запас под апгрейд GPU.</p>
+        {% else %}
+          <p class="text-xs text-gray-400 mt-1.5">По расчётному индексу пара сбалансирована.</p>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="border-t border-gray-100 pt-4 mb-5">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs text-gray-500">Баланс CPU / GPU</span>
+          <span class="text-xs text-gray-400">—</span>
+        </div>
+        <div class="h-1.5 rounded-full bg-gray-100 overflow-hidden">
+          <div class="h-full bg-black rounded-full" style="width:0%"></div>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if psu_check %}
+      <div class="mb-5">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs text-gray-500">Нагрузка БП</span>
+          <span class="text-xs {% if psu_check.is_sufficient %}text-gray-400{% else %}text-red-500{% endif %}">
+            {{ psu_check.total_tdp }} / {{ psu_check.psu_wattage }} Вт
+          </span>
+        </div>
+        <div class="h-1.5 rounded-full bg-gray-100 overflow-hidden">
+          <div class="h-full rounded-full {% if psu_check.is_sufficient %}bg-black{% else %}bg-red-500{% endif %}"
+               style="width:{{ psu_load_percent }}%"></div>
+        </div>
+        {% if not psu_check.is_sufficient %}
+          <p class="text-xs text-red-500 mt-1.5">Недостаточно мощности БП — нужен запас минимум 20%.</p>
+        {% endif %}
+      </div>
+    {% elif total_tdp_no_psu %}
+      <div class="mb-5">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs text-gray-500">Суммарный TDP</span>
+          <span class="text-xs text-gray-400">{{ total_tdp_no_psu }} Вт</span>
+        </div>
+        <p class="text-xs text-gray-400">Выберите блок питания, чтобы проверить запас мощности.</p>
+      </div>
+    {% else %}
+      <div class="mb-5">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs text-gray-500">Нагрузка БП</span>
+          <span class="text-xs text-gray-400">—</span>
+        </div>
+        <div class="h-1.5 rounded-full bg-gray-100 overflow-hidden">
+          <div class="h-full bg-black rounded-full" style="width:0%"></div>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="border-t border-gray-100 pt-4 mb-5 flex items-baseline justify-between">
+      <span class="text-sm text-gray-500">Итого</span>
+      <span class="text-2xl font-semibold">{{ total_price|floatformat:"0"|intcomma }} ₽</span>
+    </div>
+
+    {% if request.user.is_authenticated %}
+      <button
+        hx-post="{% url 'builds:save' %}"
+        hx-target="#build-summary"
+        hx-swap="outerHTML"
+        {% if not selected_count %}disabled{% endif %}
+        class="w-full py-3 rounded-lg bg-black text-white text-sm font-medium mb-2 disabled:opacity-30 disabled:cursor-not-allowed">
+        Сохранить сборку
+      </button>
+    {% else %}
+      <a
+        href="{% url 'accounts:login' %}?next={% url 'core:home' %}"
+        class="block w-full py-3 rounded-lg bg-black text-white text-sm font-medium mb-2 text-center">
+        Войти, чтобы сохранить
+      </a>
+    {% endif %}
+    <button
+      hx-post="{% url 'catalog:clear' %}"
+      hx-target="#build-summary"
+      hx-swap="outerHTML"
+      hx-confirm="Очистить всю сборку?"
+      class="w-full py-2.5 rounded-lg text-sm text-gray-500 hover:bg-gray-50">
+      Очистить всё
+    </button>
+  </div>
+</aside>

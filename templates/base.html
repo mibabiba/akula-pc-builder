@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}AKULA — конфигуратор ПК{% endblock %}</title>
+<script src="{% static 'theme.js' %}"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  if (window.tailwind) {
+    // Keep existing utility classes theme-aware, including server-rendered HTMX fragments.
+    tailwind.config = { theme: { extend: {
+      backgroundColor: {
+        white: 'var(--surface)',
+        black: 'rgb(var(--accent-rgb) / <alpha-value>)',
+        gray: { 50: 'var(--surface-subtle)', 100: 'var(--surface-raised)', 300: 'var(--muted)' },
+        red: { 50: 'var(--danger-surface)', 500: 'var(--danger)' },
+        amber: { 50: 'var(--warning-surface)', 500: 'var(--warning)' },
+      },
+      textColor: {
+        white: 'var(--on-accent)', black: 'var(--ink)',
+        gray: { 300: 'var(--muted)', 400: 'var(--muted)', 500: 'var(--muted)', 600: 'var(--secondary)', 700: 'var(--secondary)' },
+        red: { 500: 'var(--danger)', 600: 'var(--danger)' },
+        amber: { 600: 'var(--warning)' },
+      },
+      borderColor: {
+        black: 'var(--ink)',
+        gray: { 100: 'var(--rule)', 200: 'var(--rule)', 300: 'var(--rule-strong)', 900: 'var(--ink)' },
+        red: { 200: 'var(--danger)' }, amber: { 100: 'var(--warning)' },
+      },
+    } } };
+  }
+  document.addEventListener('htmx:configRequest', (e) => {
+    e.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
+  });
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Roboto+Mono:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/theme.css' %}">
+<script src="https://unpkg.com/htmx.org@2.0.3"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+{% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col {% block body_class %}{% endblock %}">
+  {% include "partials/header.html" %}
+
+  <main class="flex-1 min-w-0 w-full">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "partials/footer.html" %}
+</body>
+</html>

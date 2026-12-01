@@ -1,0 +1,30 @@
+{% with route=request.resolver_match.url_name %}
+<header class="site-header sticky top-0 z-50" x-data="{ mobileOpen: false }" @keydown.escape="if (mobileOpen) { mobileOpen = false; $refs.menuToggle.focus(); }">
+  <div class="site-header-inner max-w-7xl mx-auto px-5 md:px-8">
+    <button type="button" class="site-menu-toggle md:hidden" x-ref="menuToggle" @click="mobileOpen = !mobileOpen" :aria-expanded="mobileOpen.toString()" aria-controls="site-nav" aria-label="Меню">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a href="{% url 'core:home' %}" class="site-brand" aria-label="AKULA — на главную">
+      {% include "partials/akula_logo.html" with logo_class="h-5 md:h-6 w-auto" only %}
+    </a>
+    <nav id="site-nav" class="site-nav hidden md:flex" :class="{ 'site-nav-open': mobileOpen }" aria-label="Основное меню">
+      <div class="site-nav-group">
+        <a href="{% url 'core:home' %}#configurator" class="nav-link" {% if route == 'home' %}aria-current="page"{% endif %} @click="mobileOpen = false">Конфигуратор</a>
+        <a href="{% url 'core:faq' %}" class="nav-link" {% if route == 'faq' %}aria-current="page"{% endif %}>FAQ</a>
+      </div>
+      <div class="site-nav-group">
+        <a href="{% url 'assistant:chat' %}" class="nav-link" {% if route == 'chat' %}aria-current="page"{% endif %}>AI Ассистент</a>
+        {% if request.user.is_authenticated %}
+          <a href="{% url 'accounts:profile' %}" class="nav-link" {% if route == 'profile' %}aria-current="page"{% endif %}>Профиль <span aria-hidden="true">↠</span></a>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="nav-link" {% if route == 'login' %}aria-current="page"{% endif %}>Войти <span aria-hidden="true">↠</span></a>
+        {% endif %}
+      </div>
+    </nav>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Тёмная тема" aria-pressed="false" hidden>
+      <span class="theme-icon-dark" aria-hidden="true">☾</span>
+      <span class="theme-icon-light" aria-hidden="true">✷</span>
+    </button>
+  </div>
+</header>
+{% endwith %}

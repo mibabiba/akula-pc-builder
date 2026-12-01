@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}FAQ — AKULA{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-5 md:px-8 py-14">
+  <h1 class="font-display text-5xl mb-3">FAQ</h1>
+  <p class="text-sm text-gray-500 mb-10">Частые вопросы о конфигураторе и AI Ассистенте.</p>
+
+  <div class="border-t border-gray-900">
+    {% for question, answer in faq_items %}
+      <div x-data="{ open: false }" class="border-b border-gray-900">
+        <button
+          @click="open = !open"
+          class="w-full flex items-center justify-between gap-4 py-5 text-left">
+          <span class="text-sm md:text-base font-semibold tracked uppercase">{{ question }}</span>
+          <svg class="icon shrink-0 transition-transform duration-200" :class="open ? '-rotate-45' : ''" viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+        <div x-show="open" x-transition x-cloak class="pb-5 pr-8 text-sm text-gray-600 leading-relaxed">
+          {{ answer }}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="mt-12 flex flex-col sm:flex-row gap-3">
+    <a href="{% url 'core:home' %}" class="btn-akula">
+      К конфигуратору <span class="arrow">→</span>
+    </a>
+    <a href="{% url 'assistant:chat' %}" class="btn-akula-outline">
+      Спросить AI Ассистента <span class="arrow">→</span>
+    </a>
+  </div>
+</div>
+{% endblock %}

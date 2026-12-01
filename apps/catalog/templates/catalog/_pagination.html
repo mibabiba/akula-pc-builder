@@ -1,0 +1,51 @@
+{% if num_pages > 1 %}
+<div class="flex items-center justify-center gap-1.5 mt-4 pb-1">
+
+  {% if page_obj.has_previous %}
+    <button
+      hx-get="{% url 'catalog:feed' category %}"
+      hx-include="#feed-container"
+      hx-target="#feed-container"
+      hx-swap="innerHTML"
+      hx-vals='{"page": {{ page_obj.previous_page_number }} }'
+      class="page-dot" aria-label="Предыдущая страница">‹</button>
+  {% else %}
+    <button class="page-dot page-dot-disabled" disabled aria-label="Предыдущая страница">‹</button>
+  {% endif %}
+
+  {% for num in page_window %}
+    <button
+      hx-get="{% url 'catalog:feed' category %}"
+      hx-include="#feed-container"
+      hx-target="#feed-container"
+      hx-swap="innerHTML"
+      hx-vals='{"page": {{ num }} }'
+      class="page-dot {% if num == page_obj.number %}page-dot-active{% endif %}">{{ num }}</button>
+  {% endfor %}
+
+  {% if show_page_jump %}
+    <input
+      type="number"
+      min="1"
+      max="{{ num_pages }}"
+      value="{{ page_obj.number }}"
+      title="Перейти на страницу"
+      class="page-jump"
+      onkeydown="if(event.key==='Enter'){ event.preventDefault(); jumpToPage(this); }"
+      onblur="jumpToPage(this)">
+  {% endif %}
+
+  {% if page_obj.has_next %}
+    <button
+      hx-get="{% url 'catalog:feed' category %}"
+      hx-include="#feed-container"
+      hx-target="#feed-container"
+      hx-swap="innerHTML"
+      hx-vals='{"page": {{ page_obj.next_page_number }} }'
+      class="page-dot" aria-label="Следующая страница">→</button>
+  {% else %}
+    <button class="page-dot page-dot-disabled" disabled aria-label="Следующая страница">→</button>
+  {% endif %}
+
+</div>
+{% endif %}

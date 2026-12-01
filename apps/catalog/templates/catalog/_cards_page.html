@@ -1,0 +1,7 @@
+{% for component in page_obj %}
+  {% include "catalog/_card.html" %}
+{% empty %}
+  <div class="px-4 py-10 text-center text-sm text-gray-400">
+    Ничего не найдено в этой категории.
+  </div>
+{% endfor %}
